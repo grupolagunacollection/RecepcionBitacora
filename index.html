@@ -1,0 +1,919 @@
+bash -lc mkdir -p /mnt/data/bitacora_am_html && cat > /mnt/data/bitacora_am_html/index.html <<'EOF'
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bitácora Operativa · Aldea Mayab</title>
+  <meta name="description" content="Bitácora operativa interna para acontecimientos importantes y seguimientos Aldea Mayab." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --jungle:#10251d;
+      --jungle-2:#18382b;
+      --jungle-3:#24513e;
+      --cream:#f5efe3;
+      --cream-2:#ebe0cf;
+      --sand:#d8c3a5;
+      --gold:#b8945f;
+      --gold-2:#d0b27a;
+      --earth:#7b5e42;
+      --ink:#162019;
+      --muted:#6e776e;
+      --white:#ffffff;
+      --danger:#8f2d2d;
+      --warn:#a96d1f;
+      --ok:#2d6b4f;
+      --blue:#2d536b;
+      --shadow:0 20px 60px rgba(16,37,29,.18);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(184,148,95,.28), transparent 28rem),
+        linear-gradient(135deg, rgba(16,37,29,.96), rgba(24,56,43,.92) 42%, rgba(245,239,227,.96) 42.2%, rgba(245,239,227,1));
+      min-height:100vh;
+    }
+
+    .page-shell{max-width:1180px;margin:0 auto;padding:28px 18px 56px}
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:34px;
+      min-height:280px;
+      padding:34px;
+      color:var(--cream);
+      background:
+        linear-gradient(135deg, rgba(16,37,29,.94), rgba(26,65,49,.78)),
+        url('Img/hero.jpg') center/cover no-repeat;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(216,195,165,.28);
+    }
+    .hero::after{
+      content:"";
+      position:absolute;inset:auto -20% -45% 35%;height:250px;
+      background:radial-gradient(circle, rgba(208,178,122,.35), transparent 68%);
+      pointer-events:none;
+    }
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-mark{
+      width:52px;height:52px;border-radius:50%;
+      border:1px solid rgba(208,178,122,.72);
+      display:grid;place-items:center;
+      font-family:"Cormorant Garamond", serif;font-weight:700;font-size:22px;
+      color:var(--gold-2);
+      background:rgba(245,239,227,.08);
+      backdrop-filter: blur(10px);
+    }
+    .brand small{display:block;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,239,227,.72);font-size:10px;font-weight:700}
+    .brand strong{display:block;font-family:"Cormorant Garamond", serif;font-size:25px;font-weight:600;line-height:1;color:var(--cream)}
+    .pill{
+      border:1px solid rgba(208,178,122,.36);
+      border-radius:999px;
+      padding:10px 14px;
+      color:rgba(245,239,227,.84);
+      background:rgba(245,239,227,.08);
+      font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .hero-copy{position:relative;z-index:1;max-width:790px;margin-top:42px}
+    .eyebrow{letter-spacing:.26em;text-transform:uppercase;color:var(--gold-2);font-size:12px;font-weight:800;margin:0 0 12px}
+    h1{font-family:"Cormorant Garamond", serif;font-weight:600;font-size:clamp(38px,7vw,72px);line-height:.92;margin:0 0 16px}
+    .hero-copy p{font-size:16px;line-height:1.65;color:rgba(245,239,227,.84);max-width:690px;margin:0}
+
+    .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 20px}
+    .action-card{
+      appearance:none;border:1px solid rgba(184,148,95,.26);border-radius:22px;
+      padding:18px;text-align:left;cursor:pointer;background:rgba(255,255,255,.86);
+      box-shadow:0 10px 30px rgba(16,37,29,.08);transition:.2s ease;color:var(--ink);
+    }
+    .action-card:hover,.action-card.active{transform:translateY(-2px);border-color:rgba(184,148,95,.72);box-shadow:0 16px 42px rgba(16,37,29,.14)}
+    .action-card .icon{font-size:24px;margin-bottom:10px;display:block}
+    .action-card strong{display:block;font-size:14px;margin-bottom:4px}
+    .action-card span{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+    .panel{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(184,148,95,.24);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel-header{
+      padding:22px 24px;border-bottom:1px solid rgba(184,148,95,.18);
+      background:linear-gradient(135deg, rgba(245,239,227,.9), rgba(255,255,255,.95));
+    }
+    .panel-header h2{font-family:"Cormorant Garamond", serif;font-size:34px;line-height:1;margin:0 0 8px;color:var(--jungle)}
+    .panel-header p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    form{padding:24px}
+    .section-title{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--earth);margin:8px 0 14px;display:flex;align-items:center;gap:10px}
+    .section-title::after{content:"";height:1px;background:rgba(184,148,95,.22);flex:1}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .field{margin-bottom:16px}
+    label{display:block;font-weight:700;font-size:12px;margin-bottom:7px;color:#29362e}
+    input,select,textarea{
+      width:100%;border:1px solid rgba(16,37,29,.16);border-radius:16px;padding:13px 14px;
+      background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none;transition:.15s ease;
+    }
+    textarea{min-height:108px;resize:vertical;line-height:1.5}
+    input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(184,148,95,.14)}
+    .hint{font-size:11px;color:var(--muted);line-height:1.4;margin-top:6px}
+    .toggle-row{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 20px;
+    }
+    .choice{
+      border:1px solid rgba(16,37,29,.14);border-radius:18px;padding:15px;cursor:pointer;background:#fff;display:flex;gap:11px;align-items:flex-start;
+    }
+    .choice input{width:auto;margin-top:2px;accent-color:var(--jungle-3)}
+    .choice strong{display:block;font-size:13px;margin-bottom:3px}
+    .choice span{font-size:12px;color:var(--muted);line-height:1.35}
+    .choice:has(input:checked){border-color:var(--gold);background:rgba(245,239,227,.7);box-shadow:0 0 0 4px rgba(184,148,95,.10)}
+    .conditional{display:none}
+    .conditional.show{display:block}
+
+    .filebox{
+      border:1px dashed rgba(16,37,29,.28);border-radius:20px;padding:18px;background:rgba(245,239,227,.52);
+    }
+    .filebox input{background:white}
+    .preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    .preview-grid img{width:100%;height:86px;object-fit:cover;border-radius:14px;border:1px solid rgba(16,37,29,.12)}
+
+    .submit-row{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:22px;padding-top:20px;border-top:1px solid rgba(184,148,95,.18)}
+    .btn{border:0;border-radius:999px;padding:14px 20px;font-weight:800;cursor:pointer;letter-spacing:.03em;transition:.18s ease;font-size:13px}
+    .btn-primary{background:linear-gradient(135deg,var(--jungle),var(--jungle-3));color:var(--cream);box-shadow:0 14px 28px rgba(16,37,29,.22)}
+    .btn-primary:hover{transform:translateY(-1px)}
+    .btn-secondary{background:rgba(16,37,29,.08);color:var(--jungle)}
+    .status-box{display:none;margin:0 24px 24px;padding:14px 16px;border-radius:16px;font-size:13px;line-height:1.45}
+    .status-box.show{display:block}
+    .status-box.ok{background:rgba(45,107,79,.10);border:1px solid rgba(45,107,79,.24);color:var(--ok)}
+    .status-box.warn{background:rgba(169,109,31,.10);border:1px solid rgba(169,109,31,.24);color:var(--warn)}
+    .status-box.error{background:rgba(143,45,45,.10);border:1px solid rgba(143,45,45,.24);color:var(--danger)}
+
+    .side{display:grid;gap:16px}
+    .side-card{background:rgba(255,255,255,.9);border:1px solid rgba(184,148,95,.22);border-radius:22px;padding:20px;box-shadow:0 14px 38px rgba(16,37,29,.10)}
+    .side-card h3{font-family:"Cormorant Garamond", serif;font-size:25px;line-height:1;margin:0 0 12px;color:var(--jungle)}
+    .side-card p,.side-card li{font-size:13px;line-height:1.55;color:var(--muted)}
+    .side-card ul{padding-left:18px;margin:10px 0 0}
+    .metric{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid rgba(184,148,95,.16)}
+    .metric:last-child{border-bottom:0}
+    .metric span{font-size:12px;color:var(--muted)}
+    .metric strong{font-size:13px;color:var(--jungle)}
+    .mini-log{display:grid;gap:10px;max-height:290px;overflow:auto;padding-right:4px}
+    .log-item{border:1px solid rgba(16,37,29,.10);border-radius:16px;padding:12px;background:#fff}
+    .log-item strong{display:block;font-size:12px;color:var(--jungle);margin-bottom:4px}
+    .log-item span{font-size:11px;color:var(--muted);line-height:1.35;display:block}
+    .badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+    .badge.closed{background:rgba(45,107,79,.12);color:var(--ok)}
+    .badge.pending{background:rgba(169,109,31,.13);color:var(--warn)}
+    .badge.escalated{background:rgba(143,45,45,.12);color:var(--danger)}
+    footer{color:rgba(245,239,227,.72);font-size:11px;text-align:center;margin-top:28px}
+
+    @media (max-width:960px){
+      .layout{grid-template-columns:1fr}
+      .quick-actions{grid-template-columns:repeat(2,1fr)}
+      .hero{padding:26px;min-height:260px}
+      .topbar{align-items:flex-start;flex-direction:column}
+    }
+    @media (max-width:620px){
+      .page-shell{padding:14px 12px 34px}
+      .quick-actions{grid-template-columns:1fr}
+      .grid,.grid-3,.toggle-row{grid-template-columns:1fr}
+      form{padding:18px}
+      .panel-header{padding:20px 18px}
+      .submit-row{flex-direction:column-reverse;align-items:stretch}
+      .btn{width:100%}
+      .preview-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">AM</div>
+          <div>
+            <small>Residencial Aldea Mayab</small>
+            <strong>Bitácora Operativa</strong>
+          </div>
+        </div>
+        <div class="pill" id="todayPill">Turno · Recepción</div>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Control interno · Recepción</p>
+        <h1>Acontecimientos importantes del día.</h1>
+        <p>Registra solo lo relevante: solicitudes, incidencias, acciones tomadas y pendientes que requieren seguimiento. Vivook sigue siendo el núcleo formal; esta bitácora conserva la memoria operativa del turno.</p>
+      </div>
+    </header>
+
+    <section class="quick-actions" aria-label="Acciones rápidas">
+      <button class="action-card active" type="button" data-preset="novedad">
+        <span class="icon">✦</span><strong>Novedad del turno</strong><span>Constancia de algo importante ya atendido.</span>
+      </button>
+      <button class="action-card" type="button" data-preset="solicitud">
+        <span class="icon">☉</span><strong>Solicitud Vivook</strong><span>Altas, usuarios, accesos o dudas relacionadas.</span>
+      </button>
+      <button class="action-card" type="button" data-preset="incidencia">
+        <span class="icon">△</span><strong>Incidencia</strong><span>Algo que salió mal o requiere atención.</span>
+      </button>
+      <button class="action-card" type="button" data-preset="seguimiento">
+        <span class="icon">↳</span><strong>Seguimiento</strong><span>Algo que queda pendiente para revisar.</span>
+      </button>
+    </section>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Registrar acontecimiento</h2>
+          <p>La página separa automáticamente registros cerrados y registros con seguimiento. Si el caso requiere evidencia, descarga la foto desde WhatsApp Web y súbela aquí.</p>
+        </div>
+
+        <form id="bitacoraForm">
+          <div class="section-title">Datos del turno</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="usuario">Quién registra</label>
+              <input id="usuario" name="usuario" placeholder="Nombre de recepción" required>
+            </div>
+            <div class="field">
+              <label for="turno">Turno</label>
+              <select id="turno" name="turno" required>
+                <option value="">Seleccionar</option>
+                <option>Matutino</option>
+                <option>Vespertino</option>
+                <option>Nocturno</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="canal">Canal</label>
+              <select id="canal" name="canal" required>
+                <option>Presencial</option>
+                <option>WhatsApp</option>
+                <option>Correo</option>
+                <option>Llamada</option>
+                <option>Vivook</option>
+                <option>Interno</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section-title">Clasificación</div>
+          <div class="grid">
+            <div class="field">
+              <label for="tipoRegistro">Tipo de registro</label>
+              <select id="tipoRegistro" name="tipoRegistro" required>
+                <option>Novedad del turno</option>
+                <option>Solicitud de propietario / residente</option>
+                <option>Incidencia operativa</option>
+                <option>Mantenimiento / limpieza</option>
+                <option>Seguridad / acceso relevante</option>
+                <option>Cierre de pendiente</option>
+                <option>Escalamiento</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="categoria">Categoría</label>
+              <select id="categoria" name="categoria" required>
+                <option>Vivook / usuarios autorizados</option>
+                <option>Vivook / accesos QR</option>
+                <option>Vivook / paquetería con incidencia</option>
+                <option>Vivook / amenidades con incidencia</option>
+                <option>Mantenimiento</option>
+                <option>Limpieza</option>
+                <option>Seguridad</option>
+                <option>Queja / comentario</option>
+                <option>Proveedor</option>
+                <option>Administración</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="edificio">Edificio</label>
+              <select id="edificio" name="edificio">
+                <option value="">No aplica / área común</option>
+                <option>Balché</option>
+                <option>Chaká</option>
+                <option>Chechén</option>
+                <option>Yaxché</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="unidad">Unidad / departamento</label>
+              <input id="unidad" name="unidad" placeholder="Ej. 302, 601, Casa Club">
+            </div>
+            <div class="field">
+              <label for="areaComun">Área común</label>
+              <select id="areaComun" name="areaComun">
+                <option value="">No aplica</option>
+                <option>Recepción</option>
+                <option>Caseta de seguridad</option>
+                <option>Casa Club</option>
+                <option>Alberca</option>
+                <option>Dock / muelle</option>
+                <option>Gimnasio</option>
+                <option>Spa</option>
+                <option>Canchas de pádel</option>
+                <option>Estacionamiento</option>
+                <option>Vialidad interna</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section-title">Personas relacionadas</div>
+          <div class="grid">
+            <div class="field">
+              <label for="solicitante">Solicitante</label>
+              <input id="solicitante" name="solicitante" placeholder="Ej. Fulano, propietario Balché 302">
+            </div>
+            <div class="field">
+              <label for="personaRelacionada">Persona relacionada</label>
+              <input id="personaRelacionada" name="personaRelacionada" placeholder="Ej. Mengano, administrador autorizado">
+            </div>
+          </div>
+
+          <div class="section-title">Descripción y acción</div>
+          <div class="field">
+            <label for="descripcion">¿Qué sucedió?</label>
+            <textarea id="descripcion" name="descripcion" placeholder="Ej. Propietario de Balché 302 solicitó registrar a Mengano como administrador en Vivook." required></textarea>
+          </div>
+          <div class="field">
+            <label for="accionTomada">¿Qué hizo recepción?</label>
+            <textarea id="accionTomada" name="accionTomada" placeholder="Ej. Se envió correo con requisitos y se indicó que queda pendiente recibir confirmación." required></textarea>
+          </div>
+
+          <div class="section-title">Evidencia</div>
+          <div class="filebox field">
+            <label for="evidencias">Subir foto / captura / evidencia</label>
+            <input id="evidencias" name="evidencias" type="file" accept="image/*,.pdf" multiple>
+            <div class="hint">Puedes descargar imágenes desde WhatsApp Web y adjuntarlas aquí. Máximo recomendado: 4 archivos por registro.</div>
+            <div class="preview-grid" id="previewGrid"></div>
+          </div>
+
+          <div class="section-title">Cierre o seguimiento</div>
+          <div class="toggle-row">
+            <label class="choice">
+              <input type="radio" name="requiereSeguimiento" value="No" checked>
+              <span><strong>Queda cerrado</strong><span>Solo se deja constancia en la bitácora.</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="requiereSeguimiento" value="Sí">
+              <span><strong>Requiere seguimiento</strong><span>Se crea pendiente para control posterior.</span></span>
+            </label>
+          </div>
+
+          <div class="conditional" id="seguimientoFields">
+            <div class="grid-3">
+              <div class="field">
+                <label for="prioridad">Prioridad</label>
+                <select id="prioridad" name="prioridad">
+                  <option>Baja</option>
+                  <option selected>Media</option>
+                  <option>Alta</option>
+                  <option>Crítica</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="responsable">Responsable</label>
+                <select id="responsable" name="responsable">
+                  <option>Recepción</option>
+                  <option>Administración</option>
+                  <option>Mantenimiento</option>
+                  <option>Limpieza</option>
+                  <option>Seguridad</option>
+                  <option>Proveedor externo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fechaCompromiso">Fecha compromiso</label>
+                <input id="fechaCompromiso" name="fechaCompromiso" type="date">
+              </div>
+            </div>
+            <div class="field">
+              <label for="pendiente">¿Qué queda pendiente?</label>
+              <textarea id="pendiente" name="pendiente" placeholder="Ej. Recibir datos del administrador y confirmar alta en Vivook."></textarea>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button class="btn btn-secondary" type="reset">Limpiar</button>
+            <button class="btn btn-primary" type="submit" id="submitBtn">Guardar registro</button>
+          </div>
+        </form>
+        <div class="status-box" id="statusBox"></div>
+      </section>
+
+      <aside class="side">
+        <div class="side-card">
+          <h3>Regla de captura</h3>
+          <p>Registra solo lo que tenga valor operativo: algo que puede generar seguimiento, evidencia, queja, riesgo o antecedente.</p>
+          <ul>
+            <li>Lo rutinario vive en Vivook.</li>
+            <li>Lo relevante vive en esta bitácora.</li>
+            <li>Si queda pendiente, marca seguimiento.</li>
+          </ul>
+        </div>
+        <div class="side-card">
+          <h3>Resumen local</h3>
+          <div class="metric"><span>Registros en esta computadora</span><strong id="countTotal">0</strong></div>
+          <div class="metric"><span>Cerrados</span><strong id="countClosed">0</strong></div>
+          <div class="metric"><span>Con seguimiento</span><strong id="countPending">0</strong></div>
+          <p class="hint">Este resumen es local del navegador. El análisis formal queda en Google Sheets.</p>
+        </div>
+        <div class="side-card">
+          <h3>Últimos registros</h3>
+          <div class="mini-log" id="miniLog"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>Laguna Property Management · Herramienta interna de recepción</footer>
+  </div>
+
+  <script>
+    // 1) Pega aquí la URL de tu Google Apps Script Web App después de desplegarlo.
+    // Ejemplo: const SCRIPT_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    const SCRIPT_URL = "PEGAR_AQUI_URL_DE_APPS_SCRIPT";
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const form = $('#bitacoraForm');
+    const statusBox = $('#statusBox');
+    const previewGrid = $('#previewGrid');
+    const seguimientoFields = $('#seguimientoFields');
+
+    const presets = {
+      novedad: {
+        tipoRegistro: 'Novedad del turno',
+        categoria: 'Administración',
+        seguimiento: 'No',
+        descripcion: '',
+        accion: ''
+      },
+      solicitud: {
+        tipoRegistro: 'Solicitud de propietario / residente',
+        categoria: 'Vivook / usuarios autorizados',
+        seguimiento: 'No',
+        descripcion: 'Propietario / residente solicita ',
+        accion: 'Se informó el proceso correspondiente y '
+      },
+      incidencia: {
+        tipoRegistro: 'Incidencia operativa',
+        categoria: 'Queja / comentario',
+        seguimiento: 'Sí',
+        descripcion: '',
+        accion: ''
+      },
+      seguimiento: {
+        tipoRegistro: 'Mantenimiento / limpieza',
+        categoria: 'Mantenimiento',
+        seguimiento: 'Sí',
+        descripcion: '',
+        accion: ''
+      }
+    };
+
+    function setTodayPill(){
+      const now = new Date();
+      $('#todayPill').textContent = now.toLocaleDateString('es-MX', { weekday:'long', day:'2-digit', month:'short' });
+    }
+
+    function setStatus(type, msg){
+      statusBox.className = 'status-box show ' + type;
+      statusBox.innerHTML = msg;
+    }
+
+    function updateFollowupVisibility(){
+      const value = form.querySelector('input[name="requiereSeguimiento"]:checked')?.value;
+      seguimientoFields.classList.toggle('show', value === 'Sí');
+      $('#pendiente').required = value === 'Sí';
+      $('#fechaCompromiso').required = value === 'Sí';
+    }
+
+    function applyPreset(name){
+      const p = presets[name];
+      if(!p) return;
+      $('#tipoRegistro').value = p.tipoRegistro;
+      $('#categoria').value = p.categoria;
+      form.querySelector(`input[name="requiereSeguimiento"][value="${p.seguimiento}"]`).checked = true;
+      if(p.descripcion && !$('#descripcion').value) $('#descripcion').value = p.descripcion;
+      if(p.accion && !$('#accionTomada').value) $('#accionTomada').value = p.accion;
+      updateFollowupVisibility();
+      $$('.action-card').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    }
+
+    function rememberUser(){
+      const user = localStorage.getItem('bitacora_usuario');
+      const turno = localStorage.getItem('bitacora_turno');
+      if(user) $('#usuario').value = user;
+      if(turno) $('#turno').value = turno;
+    }
+
+    function saveUserPrefs(){
+      localStorage.setItem('bitacora_usuario', $('#usuario').value || '');
+      localStorage.setItem('bitacora_turno', $('#turno').value || '');
+    }
+
+    async function fileToPayload(file){
+      const isImage = file.type.startsWith('image/');
+      if(!isImage){
+        const base64 = await readAsBase64(file);
+        return { name:file.name, type:file.type || 'application/octet-stream', base64:base64.split(',')[1] };
+      }
+      const resized = await resizeImage(file, 1600, 0.82);
+      return resized;
+    }
+
+    function readAsBase64(file){
+      return new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function resizeImage(file, maxSize=1600, quality=.82){
+      return new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let {width, height} = img;
+            const scale = Math.min(1, maxSize / Math.max(width, height));
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ name:file.name.replace(/\.[^.]+$/, '') + '.jpg', type:'image/jpeg', base64:dataUrl.split(',')[1] });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function previewFiles(){
+      previewGrid.innerHTML = '';
+      const files = Array.from($('#evidencias').files || []).slice(0,4);
+      files.forEach(file => {
+        if(file.type.startsWith('image/')){
+          const img = document.createElement('img');
+          img.alt = file.name;
+          img.src = URL.createObjectURL(file);
+          previewGrid.appendChild(img);
+        }
+      });
+    }
+
+    function buildPayload(filesPayload){
+      const data = Object.fromEntries(new FormData(form).entries());
+      const requiere = data.requiereSeguimiento === 'Sí';
+      const now = new Date();
+      return {
+        fechaHoraCliente: now.toISOString(),
+        fechaHoraTexto: now.toLocaleString('es-MX'),
+        usuario: data.usuario || '',
+        turno: data.turno || '',
+        canal: data.canal || '',
+        tipoRegistro: data.tipoRegistro || '',
+        categoria: data.categoria || '',
+        edificio: data.edificio || '',
+        unidad: data.unidad || '',
+        areaComun: data.areaComun || '',
+        solicitante: data.solicitante || '',
+        personaRelacionada: data.personaRelacionada || '',
+        descripcion: data.descripcion || '',
+        accionTomada: data.accionTomada || '',
+        requiereSeguimiento: requiere ? 'Sí' : 'No',
+        estatus: requiere ? 'Pendiente' : 'Cerrado',
+        prioridad: requiere ? (data.prioridad || 'Media') : '',
+        responsable: requiere ? (data.responsable || '') : '',
+        fechaCompromiso: requiere ? (data.fechaCompromiso || '') : '',
+        pendiente: requiere ? (data.pendiente || '') : '',
+        evidencias: filesPayload
+      };
+    }
+
+    function saveLocal(payload){
+      const records = JSON.parse(localStorage.getItem('bitacora_records') || '[]');
+      records.unshift({...payload, localId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now())});
+      localStorage.setItem('bitacora_records', JSON.stringify(records.slice(0,30)));
+      renderLocalSummary();
+    }
+
+    function renderLocalSummary(){
+      const records = JSON.parse(localStorage.getItem('bitacora_records') || '[]');
+      $('#countTotal').textContent = records.length;
+      $('#countClosed').textContent = records.filter(r => r.estatus === 'Cerrado').length;
+      $('#countPending').textContent = records.filter(r => r.requiereSeguimiento === 'Sí').length;
+      const miniLog = $('#miniLog');
+      miniLog.innerHTML = '';
+      if(!records.length){
+        miniLog.innerHTML = '<p class="hint">Aún no hay registros locales.</p>';
+        return;
+      }
+      records.slice(0,6).forEach(r => {
+        const div = document.createElement('div');
+        const badgeClass = r.estatus === 'Escalado' ? 'escalated' : (r.estatus === 'Cerrado' ? 'closed' : 'pending');
+        div.className = 'log-item';
+        div.innerHTML = `<strong>${escapeHtml(r.tipoRegistro)} · ${escapeHtml(r.unidad || r.areaComun || r.edificio || 'General')}</strong>
+          <span>${escapeHtml((r.descripcion || '').slice(0,95))}${(r.descripcion || '').length > 95 ? '…' : ''}</span>
+          <span class="badge ${badgeClass}">${escapeHtml(r.estatus)}</span>`;
+        miniLog.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str){
+      return String(str || '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+    }
+
+    form.addEventListener('change', (e)=>{
+      if(e.target.name === 'requiereSeguimiento') updateFollowupVisibility();
+      if(e.target.id === 'evidencias') previewFiles();
+    });
+    $('#usuario').addEventListener('change', saveUserPrefs);
+    $('#turno').addEventListener('change', saveUserPrefs);
+    $$('.action-card').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+
+    form.addEventListener('reset', () => {
+      setTimeout(()=>{ updateFollowupVisibility(); previewGrid.innerHTML=''; }, 0);
+    });
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      saveUserPrefs();
+
+      if(!SCRIPT_URL || SCRIPT_URL.includes('PEGAR_AQUI')){
+        setStatus('warn','Falta configurar la URL de Google Apps Script en el archivo <strong>index.html</strong>. El registro se guardó solo en el resumen local de este navegador.');
+      }
+
+      const btn = $('#submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Guardando…';
+
+      try{
+        const files = Array.from($('#evidencias').files || []).slice(0,4);
+        const filesPayload = [];
+        for(const f of files){ filesPayload.push(await fileToPayload(f)); }
+        const payload = buildPayload(filesPayload);
+
+        saveLocal(payload);
+
+        if(SCRIPT_URL && !SCRIPT_URL.includes('PEGAR_AQUI')){
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {'Content-Type':'text/plain;charset=utf-8'},
+            body: JSON.stringify(payload)
+          });
+          setStatus('ok','Registro enviado. Por seguridad del navegador, GitHub Pages no siempre confirma la respuesta de Apps Script; valida el alta en Google Sheets durante las primeras pruebas.');
+        }
+
+        form.reset();
+        rememberUser();
+        updateFollowupVisibility();
+        previewGrid.innerHTML = '';
+      }catch(err){
+        console.error(err);
+        setStatus('error','No se pudo enviar el registro. Revisa conexión, permisos de Apps Script o tamaño de archivos. El registro pudo quedar solo en local.');
+      }finally{
+        btn.disabled = false;
+        btn.textContent = 'Guardar registro';
+      }
+    });
+
+    setTodayPill();
+    rememberUser();
+    updateFollowupVisibility();
+    renderLocalSummary();
+  </script>
+</body>
+</html>
+EOF
+
+cat > /mnt/data/bitacora_am_html/Code.gs <<'EOF'
+/**
+ * Backend para Bitácora Operativa Aldea Mayab
+ * 1. Crea o usa las hojas: Bitacora_Diaria y Seguimientos.
+ * 2. Guarda evidencias en una carpeta de Google Drive.
+ * 3. Se puede llamar desde GitHub Pages con fetch no-cors.
+ */
+
+const SPREADSHEET_ID = 'PEGAR_AQUI_ID_DE_GOOGLE_SHEETS';
+const EVIDENCE_FOLDER_ID = 'PEGAR_AQUI_ID_DE_CARPETA_DRIVE'; // opcional, pero recomendado
+
+const BITACORA_HEADERS = [
+  'ID_Registro',
+  'Fecha_Hora_Servidor',
+  'Fecha_Hora_Cliente',
+  'Usuario',
+  'Turno',
+  'Canal',
+  'Tipo_Registro',
+  'Categoria',
+  'Edificio',
+  'Unidad',
+  'Area_Comun',
+  'Solicitante',
+  'Persona_Relacionada',
+  'Descripcion',
+  'Accion_Tomada',
+  'Requiere_Seguimiento',
+  'Estatus',
+  'Prioridad',
+  'Responsable',
+  'Fecha_Compromiso',
+  'Pendiente',
+  'Evidencias_URL',
+  'ID_Seguimiento_Relacionado'
+];
+
+const SEGUIMIENTOS_HEADERS = [
+  'ID_Seguimiento',
+  'ID_Registro_Origen',
+  'Fecha_Creacion',
+  'Categoria',
+  'Edificio',
+  'Unidad',
+  'Area_Comun',
+  'Pendiente',
+  'Responsable',
+  'Prioridad',
+  'Fecha_Compromiso',
+  'Estatus',
+  'Ultima_Actualizacion',
+  'Evidencias_URL'
+];
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const bitacora = getOrCreateSheet_(ss, 'Bitacora_Diaria', BITACORA_HEADERS);
+    const seguimientos = getOrCreateSheet_(ss, 'Seguimientos', SEGUIMIENTOS_HEADERS);
+
+    const recordId = 'BIT-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') + '-' + shortId_();
+    const evidenceUrls = saveEvidences_(payload.evidencias || [], recordId);
+
+    let seguimientoId = '';
+    if (String(payload.requiereSeguimiento || '').toLowerCase() === 'sí' || String(payload.requiereSeguimiento || '').toLowerCase() === 'si') {
+      seguimientoId = 'SEG-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') + '-' + shortId_();
+      seguimientos.appendRow([
+        seguimientoId,
+        recordId,
+        new Date(),
+        payload.categoria || '',
+        payload.edificio || '',
+        payload.unidad || '',
+        payload.areaComun || '',
+        payload.pendiente || payload.descripcion || '',
+        payload.responsable || '',
+        payload.prioridad || 'Media',
+        payload.fechaCompromiso || '',
+        'Abierto',
+        payload.accionTomada || '',
+        evidenceUrls.join('\n')
+      ]);
+    }
+
+    bitacora.appendRow([
+      recordId,
+      new Date(),
+      payload.fechaHoraTexto || payload.fechaHoraCliente || '',
+      payload.usuario || '',
+      payload.turno || '',
+      payload.canal || '',
+      payload.tipoRegistro || '',
+      payload.categoria || '',
+      payload.edificio || '',
+      payload.unidad || '',
+      payload.areaComun || '',
+      payload.solicitante || '',
+      payload.personaRelacionada || '',
+      payload.descripcion || '',
+      payload.accionTomada || '',
+      payload.requiereSeguimiento || 'No',
+      payload.estatus || 'Cerrado',
+      payload.prioridad || '',
+      payload.responsable || '',
+      payload.fechaCompromiso || '',
+      payload.pendiente || '',
+      evidenceUrls.join('\n'),
+      seguimientoId
+    ]);
+
+    return json_({ ok: true, recordId, seguimientoId, evidenceUrls });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function doGet() {
+  return json_({ ok: true, app: 'Bitacora Operativa Aldea Mayab', message: 'Backend activo.' });
+}
+
+function getOrCreateSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  const firstRow = sh.getRange(1, 1, 1, Math.max(headers.length, sh.getLastColumn() || headers.length)).getValues()[0];
+  const hasHeaders = firstRow.some(v => String(v || '').trim() !== '');
+  if (!hasHeaders) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function saveEvidences_(files, recordId) {
+  if (!files.length) return [];
+  const folder = getEvidenceFolder_();
+  const urls = [];
+  files.forEach((file, index) => {
+    if (!file.base64) return;
+    const bytes = Utilities.base64Decode(file.base64);
+    const safeName = sanitizeFileName_((index + 1) + '-' + (file.name || 'evidencia.jpg'));
+    const blob = Utilities.newBlob(bytes, file.type || 'application/octet-stream', recordId + '-' + safeName);
+    const created = folder.createFile(blob);
+    urls.push(created.getUrl());
+  });
+  return urls;
+}
+
+function getEvidenceFolder_() {
+  if (EVIDENCE_FOLDER_ID && !EVIDENCE_FOLDER_ID.includes('PEGAR_AQUI')) {
+    return DriveApp.getFolderById(EVIDENCE_FOLDER_ID);
+  }
+  const root = DriveApp.getRootFolder();
+  const name = 'Evidencias Bitacora Aldea Mayab';
+  const folders = root.getFoldersByName(name);
+  return folders.hasNext() ? folders.next() : root.createFolder(name);
+}
+
+function sanitizeFileName_(name) {
+  return String(name).replace(/[\\/:*?"<>|#%{}~&]/g, '-').slice(0, 120);
+}
+
+function shortId_() {
+  return Utilities.getUuid().split('-')[0].toUpperCase();
+}
+
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+EOF
+
+cat > /mnt/data/bitacora_am_html/README.txt <<'EOF'
+BITÁCORA OPERATIVA ALDEA MAYAB — HTML + GOOGLE APPS SCRIPT
+
+ARCHIVOS
+1) index.html
+   Página para GitHub Pages. Edita la constante SCRIPT_URL con la URL del Web App de Apps Script.
+
+2) Code.gs
+   Código para Google Apps Script. Edita SPREADSHEET_ID y EVIDENCE_FOLDER_ID.
+
+PASOS DE INSTALACIÓN
+1. En Google Drive crea o abre el Google Sheets maestro.
+2. Copia el ID del Google Sheets desde la URL.
+3. Crea una carpeta en Drive para evidencias y copia su ID.
+4. En script.google.com crea un proyecto nuevo.
+5. Pega Code.gs.
+6. Reemplaza SPREADSHEET_ID y EVIDENCE_FOLDER_ID.
+7. Deploy > New deployment > Web app.
+8. Ejecutar como: tú mismo.
+9. Acceso: Anyone with the link.
+10. Copia la URL /exec del deployment.
+11. Abre index.html y reemplaza SCRIPT_URL.
+12. Sube index.html a tu repositorio GitHub Pages.
+
+HOJAS QUE CREA O USA
+- Bitacora_Diaria
+- Seguimientos
+
+NOTA DE SEGURIDAD
+Si GitHub Pages está público y Apps Script queda en 'Anyone with the link', cualquier persona con el link podría enviar registros. Para operación real, evita publicar la URL del Apps Script en lugares abiertos y no registres documentos sensibles como INE o información confidencial. Si necesitas control real por usuario, conviene AppSheet o una web app con login.
+EOF
+
+cd /mnt/data && zip -r bitacora_am_html_github.zip bitacora_am_html >/dev/null
+ls -lh /mnt/data/bitacora_am_html_github.zip /mnt/data/bitacora_am_html/index.html
